@@ -5,9 +5,10 @@
     <h2 class="text-center">Doctor Test Report</h2>
 
     <!-- Doctor Dropdown Form -->
-    <form method="POST" class="mb-4">
-        {% csrf_token %}
-        <div class="form-group">
+<form method="POST" class="mb-4">
+    {% csrf_token %}
+    <div class="row justify-content-center">
+        <div class="col-md-6">
             <label for="doctorname">Select Doctor</label>
             <select name="doctorname" class="form-control" id="doctorname" required>
                 <option value="" disabled selected>Select Doctor</option>
@@ -18,8 +19,12 @@
                 {% endfor %}
             </select>
         </div>
+    </div>
+    <div class="text-center mt-3">
         <button type="submit" class="btn btn-primary">Show Report</button>
-    </form>
+    </div>
+</form>
+
 
     <!-- Display Selected Doctor's Tests -->
     {% if selected_doctor %}

@@ -26,7 +26,7 @@ class PatientMaster(models.Model):
     address = models.CharField(max_length=255)
 
     # Reference to Doctor model
-    refbydoctor = models.ForeignKey(Doctor, on_delete=models.SET_NULL, null=True, blank=True)
+    refbydoctor = models.ForeignKey(Doctor, on_delete=models.PROTECT , null=False, blank=False)
 
     def __str__(self):
         return f"{self.patientname} ({self.patientid})"  # Now displaying patientname
@@ -54,11 +54,11 @@ class Haematology(models.Model):
     bleeding_time = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True)
     clotting_time = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True)
     eosinophil_exam = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True)
-    sickling_exam = models.CharField(max_length=100, null=True, blank=True)
-    other_test = models.CharField(max_length=100, null=True, blank=True)
-    result = models.CharField(max_length=100, null=True, blank=True)
-    normal_value = models.CharField(max_length=100, null=True, blank=True)
-    remarks = models.CharField(max_length=100, null=True, blank=True)
+    sickling_exam = models.CharField(max_length=100, blank=True ,default='')
+    other_test = models.CharField(max_length=100, blank=True ,default='')
+    result = models.CharField(max_length=100, blank=True ,default='')
+    normal_value = models.CharField(max_length=100, blank=True ,default='')
+    remarks = models.CharField(max_length=100, blank=True ,default='')
 
     # Additional patient fields
     patientname = models.CharField(max_length=100)
@@ -106,10 +106,10 @@ class BloodSugar(models.Model):
     urinepp = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True)
     urinerandom = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True)
     acetone = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True)
-    other_test = models.CharField(max_length=100, null=True, blank=True)
-    result = models.CharField(max_length=100, null=True, blank=True)
-    normal_value = models.CharField(max_length=100, null=True, blank=True)
-    remarks = models.CharField(max_length=100, null=True, blank=True)
+    other_test = models.CharField(max_length=100, blank=True ,default='')
+    result = models.CharField(max_length=100, blank=True ,default='')
+    normal_value = models.CharField(max_length=100, blank=True ,default='')
+    remarks = models.CharField(max_length=100, blank=True ,default='')
 
     # Additional patient fields
     patientname = models.CharField(max_length=100)
@@ -138,10 +138,10 @@ class Kidney(models.Model):
     serumcreatinine = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True)
     bun = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True)
     uricacid = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True)
-    other_test = models.CharField(max_length=100, null=True, blank=True)
-    result = models.CharField(max_length=100, null=True, blank=True)
-    normal_value = models.CharField(max_length=100, null=True, blank=True)
-    remarks = models.CharField(max_length=100, null=True, blank=True)
+    other_test = models.CharField(max_length=100, blank=True ,default='')
+    result = models.CharField(max_length=100, blank=True,default='')
+    normal_value = models.CharField(max_length=100, blank=True,default='')
+    remarks = models.CharField(max_length=100, blank=True,default='')
 
     # Additional patient fields
     patientname = models.CharField(max_length=100)
@@ -181,10 +181,10 @@ class Urine(models.Model):
     crystals = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True)
     microorganism = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True)
     bilepigment = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True)
-    occultblood = models.CharField(max_length=100, null=True, blank=True)
-    other_test = models.CharField(max_length=100, null=True, blank=True)
-    other_test_result = models.CharField(max_length=100, null=True, blank=True)
-    remarks = models.CharField(max_length=100, null=True, blank=True)
+    occultblood = models.CharField(max_length=100, blank=True ,default='')
+    other_test = models.CharField(max_length=100, blank=True ,default='')
+    other_test_result = models.CharField(max_length=100, blank=True ,default='')
+    remarks = models.CharField(max_length=100, blank=True ,default='')
 
     # Additional patient fields
     patientname = models.CharField(max_length=100)
@@ -197,27 +197,7 @@ class Urine(models.Model):
         return f" Urine Test {self.test_id} for {self.patient.patientname}"
 
 
-class Test(models.Model):
-    TEST_CHOICES = [
-        ('Urine', 'Urine Test'),
-        ('BloodSugar', 'Blood Sugar Test'),
-        ('Haematology', 'Haematology Test'),
-        ('Kidney', 'Kidney Test'),
-        ('BloodSugar', 'Blood Sugar Test'),
-        ('Liver', 'Liver Test'),
-        ('Lipid', 'Lipid Test'),
-        ('Thyroid', 'Thyroid Test'),
-        
-        # Add other test types
-    ]
-    patient = models.ForeignKey(PatientMaster, on_delete=models.CASCADE, related_name='tests')
-    test_type = models.CharField(max_length=50, choices=TEST_CHOICES)
-    test_date = models.DateField()
-        # Additional fields like test results can be added
 
-    def __str__(self):
-        return f"{self.test_type} for {self.patient.patientname} on {self.test_date}"
-    
 class Hiv(models.Model):
     # Linking to PatientMaster model
     patient = models.ForeignKey(PatientMaster, on_delete=models.CASCADE)
@@ -231,10 +211,10 @@ class Hiv(models.Model):
 
     # Hiv test fields
     hiv = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True)
-    other_test = models.CharField(max_length=100, null=True, blank=True)
-    result = models.CharField(max_length=100, null=True, blank=True)
-    normal_value = models.CharField(max_length=100, null=True, blank=True)
-    remarks = models.CharField(max_length=100, null=True, blank=True)
+    other_test = models.CharField(max_length=100, blank=True ,default='')
+    result = models.CharField(max_length=100, blank=True ,default='')
+    normal_value = models.CharField(max_length=100, blank=True ,default='')
+    remarks = models.CharField(max_length=100, blank=True ,default='')
 
     # Additional patient fields
     patientname = models.CharField(max_length=100)
@@ -263,10 +243,10 @@ class Microalbumin(models.Model):
     albumin = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True)
     creatine = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True)
     acratio = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True)
-    other_test = models.CharField(max_length=100, null=True, blank=True)
-    result = models.CharField(max_length=100, null=True, blank=True)
-    normal_value = models.CharField(max_length=100, null=True, blank=True)
-    remark = models.CharField(max_length=100, null=True, blank=True)
+    other_test = models.CharField(max_length=100, blank=True ,default='')
+    result = models.CharField(max_length=100, blank=True ,default='')
+    normal_value = models.CharField(max_length=100, blank=True ,default='')
+    remark = models.CharField(max_length=100, blank=True ,default='')
 
     # Additional patient fields
     patientname = models.CharField(max_length=100)
@@ -278,5 +258,19 @@ class Microalbumin(models.Model):
     def __str__(self):
         return f"Microalbumin Test {self.test_id} for {self.patient.patientname}" 
 
+class HeadTest(models.Model):
+    testname = models.CharField(max_length=255, primary_key=True)   # Test name as PK
+    normalvalues = models.CharField(max_length=255)
+
+    def __str__(self):
+        return self.testname
 
 
+
+class HeadTemplate(models.Model):
+    nameoftemplate = models.CharField(max_length=100)
+    nameoftest = models.CharField(max_length=100)
+    normalvalues = models.CharField(max_length=200)
+
+    def __str__(self):
+        return self.nameoftemplate

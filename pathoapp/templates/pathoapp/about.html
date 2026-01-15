@@ -1,23 +1,56 @@
 {% extends "pathoapp/base.html" %}
-    {% load static %}
+{% load static %}
+
 {% block content %}
-<div class="container" style = "margin-top:50px">
-<h2 class="text-center">About Us</h2>
-<br><br><br><br>
-
-<div class ="row">
-    <div class="col-sm-4 text-center">
-        <img src="{% static 'images/about.jpg' %}" alt="Team Member" width="300" height="200">
-
-    </div>
-    <div class="col-sm-8 font-weight-bold mt-5">
-        Hello Friends...<br>
-        We are a team of passionate individuals who are dedicated to creating a better world through our work. We
-        believe in the power of technology and its ability to transform lives. Our mission is to provide innovative
-        solutions that make a real difference in people's lives.
-        </div>
-
+<!-- Hero Section with Background -->
+<div class="container-fluid bg-light py-3">  <!-- Reduced padding -->
+    <div class="container text-center">
+        <h2 class="display-5 fw-bold text-primary" data-aos="fade-up">About Us</h2>
+        <p class="lead text-muted" data-aos="fade-up" data-aos-delay="200">
+            Empowering Innovation & Transforming Lives
+        </p>
+        <hr class="w-50 mx-auto">
     </div>
 </div>
-</div>    
+
+<!-- About Content -->
+<div class="container my-4">  <!-- Reduced margin -->
+    <div class="row align-items-center">
+        <!-- Image Section with Animation -->
+        <div class="col-md-5 text-center" data-aos="zoom-in">
+            <img src="{% static 'images/about.jpg' %}" alt="Our Team" class="img-fluid rounded shadow-lg" style="height: 100%; max-height: 400px; object-fit: cover;">
+        </div>
+
+        <!-- Text Content -->
+        <div class="col-md-7" data-aos="fade-left">
+            <h3 class="fw-bold text-dark">Who We Are <i class="fas fa-users text-primary"></i></h3>
+            <p class="text-muted">
+                Hello Friends... 👋 We are a team of passionate individuals dedicated to creating a better world through innovation. 
+                Our goal is to leverage technology to develop meaningful solutions that improve lives and drive progress.
+            </p>
+
+            <h4 class="fw-bold text-dark mt-3">Our Mission <i class="fas fa-lightbulb text-warning"></i></h4>  <!-- Reduced top margin -->
+            <p class="text-muted">
+                We believe in the power of technology and innovation to bring about positive change. Our mission is to create 
+                high-impact solutions that are accessible, efficient, and tailored to the needs of our users.
+            </p>
+
+            <!-- Call-to-Action Button (Moved Up) -->
+            <div class="mt-3">  <!-- Reduced top margin -->
+                <a href="{% url 'contact' %}" class="btn btn-primary btn-lg">Join Us</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add AOS (Animate on Scroll) for Smooth Effects -->
+<link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css">
+<script src="https://unpkg.com/aos@next/dist/aos.js"></script>
+<script>
+    AOS.init({
+        duration: 1000,
+        once: true,
+    });
+</script>
+
 {% endblock %}

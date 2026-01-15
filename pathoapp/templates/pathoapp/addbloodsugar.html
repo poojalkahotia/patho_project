@@ -11,7 +11,7 @@
         <div class="form-row">
             <div class="col-md-6 mb-3">
                 <label for="id_test_id">Test ID:</label>
-                <input type="text" name="test_id" id="test_id" value="{{ next_test_id }}" class="form-control">
+                <input type="text" name="test_id" id="test_id" value="{{ form.test_id.value|default:next_test_id }}" class="form-control">
             </div>
             <!-- Patient Dropdown -->
             <div class="col-md-6 mb-3">
@@ -60,57 +60,57 @@
         <div class="form-row">
             <div class="col-md-4 mb-3">
                 <label for="id_test_date">Test Date:</label>
-                <input type="date" name="test_date" id="id_test_date" class="form-control">
+                <input type="date" name="test_date" id="id_test_date" class="form-control" value="{{ form.test_date.value|default:'' }}">
             </div>
             <div class="col-md-4 mb-3">
                 <label for="id_bloodfas">Blood FAS:</label>
-                <input type="number" name="bloodfas" id="id_bloodfas" class="form-control" step="0.01">
+                <input type="number" name="bloodfas" id="id_bloodfas" class="form-control" step="0.01" value="{{ form.bloodfas.value|default:'' }}">
             </div>
             <div class="col-md-4 mb-3">
                 <label for="id_bloodpp">Blood PP:</label>
-                <input type="number" name="bloodpp" id="id_bloodpp" class="form-control" step="0.01">
+                <input type="number" name="bloodpp" id="id_bloodpp" class="form-control" step="0.01" value="{{ form.bloodpp.value|default:'' }}">
             </div>
         </div>
         <div class="form-row">
             <div class="col-md-4 mb-3">
                 <label for="id_bloodrandom">Blood Random:</label>
-                <input type="number" name="bloodrandom" id="id_bloodrandom" class="form-control" step="0.01">
+                <input type="number" name="bloodrandom" id="id_bloodrandom" class="form-control" step="0.01" value="{{ form.bloodrandom.value|default:'' }}">
             </div>
             <div class="col-md-4 mb-3">
                 <label for="id_urinefas">Urine FAS:</label>
-                <input type="number" name="urinefas" id="id_urinefas" class="form-control" step="0.01">
+                <input type="number" name="urinefas" id="id_urinefas" class="form-control" step="0.01" value="{{ form.urinefas.value|default:'' }}">
             </div>
             <div class="col-md-4 mb-3">
                 <label for="id_urinepp">Urine PP:</label>
-                <input type="number" name="urinepp" id="id_urinepp" class="form-control" step="0.01">
+                <input type="number" name="urinepp" id="id_urinepp" class="form-control" step="0.01" value="{{ form.urinepp.value|default:'' }}">
             </div>
         </div>
         <div class="form-row">
             <div class="col-md-4 mb-3">
                 <label for="id_urinerandom">Urine Random:</label>
-                <input type="number" name="urinerandom" id="id_urinerandom" class="form-control" step="0.01">
+                <input type="number" name="urinerandom" id="id_urinerandom" class="form-control" step="0.01" value="{{ form.urinerandom.value|default:'' }}">
             </div>
             <div class="col-md-4 mb-3">
                 <label for="id_acetone">Acetone:</label>
-                <input type="number" name="acetone" id="id_acetone" class="form-control" step="0.01">
+                <input type="number" name="acetone" id="id_acetone" class="form-control" step="0.01" value="{{ form.acetone.value|default:'' }}">
             </div>
             <div class="col-md-4 mb-3">
                 <label for="id_other_test">Other Test:</label>
-                <input type="text" name="other_test" id="id_other_test" class="form-control">
+                <input type="text" name="other_test" id="id_other_test" class="form-control" value="{{ form.other_test.value|default:'' }}">
             </div>
         </div>
         <div class="form-row">
             <div class="col-md-4 mb-3">
                 <label for="id_result">Result:</label>
-                <input type="text" name="result" id="id_result" class="form-control">
+                <input type="text" name="result" id="id_result" class="form-control" value="{{ form.result.value|default:'' }}">
             </div>
             <div class="col-md-4 mb-3">
                 <label for="id_normal_value">Normal Value:</label>
-                <input type="text" name="normal_value" id="id_normal_value" class="form-control">
+                <input type="text" name="normal_value" id="id_normal_value" class="form-control" value="{{ form.normal_value.value|default:'' }}">
             </div>
             <div class="col-md-4 mb-3">
                 <label for="id_remarks">Remarks:</label>
-                <textarea name="remarks" id="id_remarks" class="form-control" rows="1"></textarea>
+                <textarea name="remarks" id="id_remarks" class="form-control" value="{{ form.remarks.value|default:'' }}" rows="1"></textarea>
             </div>
         </div>
 
@@ -138,6 +138,7 @@
     </form>
 </div>
 
+
 <script>
     // Function to update patient ID and doctor name when a patient is selected
     function updatePatientId() {
@@ -159,54 +160,53 @@
         }
     }
 
-    // Function to fetch and display patient details
     function fetchPatientDetails() {
-        const patientId = document.getElementById('id_patient_id').value;
-        if (patientId) {
-            fetch(`/get_patient_data?patient_id=${patientId}`)
-                .then(response => response.json())
-                .then(data => {
-                    if (data.error) {
-                        alert(data.error);
-                    } else {
-                        document.getElementById('patient_details').innerHTML = `
-                            <div class="card-body">
-                                <div class="form-row">
-                                    <div class="col-md-4 mb-3">
-                                        <p><strong>Name:</strong> ${data.patientname}</p>
-                                    </div>
-                                    <div class="col-md-4 mb-3">
-                                        <p><strong>Age:</strong> ${data.age}</p>
-                                    </div>
-                                    <div class="col-md-4 mb-3">
-                                        <p><strong>Gender:</strong> ${data.gender}</p>
-                                    </div>
+    const patientId = document.getElementById('id_patient_id').value;
+    if (patientId) {
+        fetch(`/get_patient_data?patient_id=${patientId}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    alert(data.error);
+                } else {
+                    document.getElementById('patient_details').innerHTML = `
+                        <div class="card-body">
+                            <div class="form-row">
+                                <div class="col-md-4 mb-3">
+                                    <p><strong>Name:</strong> ${data.patientname}</p>
                                 </div>
-                                <div class="form-row">
-                                    <div class="col-md-6 mb-3">
-                                        <p><strong>Mobile:</strong> ${data.mobile}</p>
-                                    </div>
-                                    <div class="col-md-6 mb-3">
-                                        <p><strong>Email:</strong> ${data.email}</p>
-                                    </div>
+                                <div class="col-md-4 mb-3">
+                                    <p><strong>Age:</strong> ${data.age}</p>
                                 </div>
-                                <div class="form-row">
-                                    <div class="col-md-6 mb-3">
-                                        <p><strong>Referred By Doctor:</strong> ${data.refbydoctor ? data.refbydoctor.doctorname : 'N/A'}</p>
-                                    </div>
-                                    <div class="col-md-6 mb-3">
-                                        <p><strong>Doctor Email:</strong> ${data.refbydoctor ? data.refbydoctor.email : 'N/A'}</p>
-                                    </div>
+                                <div class="col-md-4 mb-3">
+                                    <p><strong>Gender:</strong> ${data.gender}</p>
                                 </div>
                             </div>
-                        `;
-                    }
-                })
-                .catch(error => alert('An error occurred: ' + error));
-        } else {
-            alert('Please select a patient first.');
-        }
+                            <div class="form-row">
+                                <div class="col-md-6 mb-3">
+                                    <p><strong>Mobile:</strong> ${data.mobile}</p>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <p><strong>Email:</strong> ${data.email}</p>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="col-md-6 mb-3">
+                                    <p><strong>Referred By Doctor:</strong> ${data.doctorname}</p>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <p><strong>Doctor Email:</strong> ${data.doctoremail}</p>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+            })
+            .catch(error => alert('An error occurred: ' + error));
+    } else {
+        alert('Please select a patient first.');
     }
+}
 
     function generateReport() {
         // Get the test_id value from the form
@@ -215,11 +215,32 @@
         // Check if test_id is not empty
         if (testId) {
             // Redirect to the report URL with the test_id
-            window.location.href = "{% url 'haematology_report' 0 %}".replace("0", testId);
+            window.location.href = "{% url 'bloodsugar_report' 0 %}".replace("0", testId);
         } else {
             alert("Please enter a valid Test ID.");
         }
     }
+
+    // Function to fetch the next test_id
+    function fetchNextTestId() {
+        fetch("{% url 'get_next_test_id' 'BloodSugar' %}")
+            .then(response => response.json())
+            .then(data => {
+                if (data.next_test_id) {
+                    // Update the test_id field in the form
+                    document.getElementById('id_test_id').value = data.next_test_id;
+                }
+            })
+            .catch(error => console.error('Error fetching next test_id:', error));
+    }
+
+    document.getElementById('bloodSugarForm').addEventListener('submit', function(event) {
+        const testDate = document.getElementById('id_test_date').value;
+        if (!testDate) {
+            alert('Please select a date for the test.');  // Show pop-up message
+            event.preventDefault();  // Prevent form submission
+        }
+    });
 </script>
 
 {% endblock content %}

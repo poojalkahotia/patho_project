@@ -29,13 +29,14 @@ class BloodSugarReport(BaseReport):
             ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
             ('FONTSIZE', (0, 0), (-1, -1), 10),
             ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
+            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),  # Center align all cells
         ]))
         self.elements.append(test_table)
 
     def generate(self, pathology_info):
         """Generate the complete PDF report."""
         self.add_logo()
-        self.add_header(pathology_info)
-        self.add_patient_details(self.bloodsugar_test.patient)
-        self.add_test_details()
-        return self.build_pdf()
+        self.add_header(pathology_info)  # Add pathology center information
+        self.add_patient_details(self.bloodsugar_test.patient)  # Add patient details
+        self.add_test_details()  # Add Blood Sugar test details
+        return self.build_pdf()  # Build and return the PDF

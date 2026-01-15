@@ -43,10 +43,11 @@
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle" data-toggle="dropdown" href="#">Master</a>
                             <div class="dropdown-menu">
-                                <a class="dropdown-item" href="{% url 'addpathoinfo' %}">Add Pathoinfo</a>
+                                <a class="dropdown-item" href="{% url 'adddoctor' %}">Add Doctor</a>
                                 <a class="dropdown-item" href="{% url 'addpatient' %}">Add Patient</a>
                                 <a class="dropdown-item" href="{% url 'viewpatient' %}">View Patient</a>
-                                <a class="dropdown-item" href="{% url 'adddoctor' %}">Add Doctor</a>
+                                <a class="dropdown-item" href="{% url 'testcreation' %}">Test Creation</a>
+                                <a class="dropdown-item" href="{% url 'template' %}">Template</a>
                             </div>
                         </li>
                         <li class="nav-item dropdown">
@@ -69,34 +70,17 @@
                                 <hr class="dropdown-divider">
                                 <a class="dropdown-item" href="{% url 'addmicroalbumin' %}">Add Microalbumin</a>
                                 <a class="dropdown-item" href="{% url 'viewmicroalbumin' %}">View Microalbumin</a>
+                            </div>
+                        </li>
+                        <!-- New Utility Menu -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" data-toggle="dropdown" href="#">Utility</a>
+                            <div class="dropdown-menu">
+                                <a class="dropdown-item" href="{% url 'addpathoinfo' %}">Add Pathoinfo</a>
                                 <a class="dropdown-item" href="{% url 'doctor_st' %}">Doctor Statement</a>
                                 <a class="dropdown-item" href="{% url 'daily_report' %}">Daily Report</a>
                             </div>
                         </li>
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" data-toggle="dropdown" href="#">Reports</a>
-                            <div class="dropdown-menu">
-                                {% for test in haematology_tests %}
-                                    <a class="dropdown-item" href="{% url 'haematology_report' test.test_id %}">Haematology Report - {{ test.test_id }}</a>
-                                {% endfor %}
-                                {% for test in bloodsugar_tests %}
-                                    <a class="dropdown-item" href="{% url 'bloodsugar_report' test.test_id %}">Blood Sugar Report - {{ test.test_id }}</a>
-                                {% endfor %}
-                                {% for test in kidney_tests %}
-                                    <a class="dropdown-item" href="{% url 'kidney_report' test.test_id %}">Kidney Report - {{ test.test_id }}</a>
-                                {% endfor %}
-                                {% for test in urine_tests %}
-                                    <a class="dropdown-item" href="{% url 'urine_report' test.test_id %}">Urine Report - {{ test.test_id }}</a>
-                                {% endfor %}
-                                {% for test in hiv_tests %}
-                                    <a class="dropdown-item" href="{% url 'hiv_report' test.test_id %}">HIV Report - {{ test.test_id }}</a>
-                                {% endfor %}
-                                {% for test in microalbumin_tests %}
-                                    <a class="dropdown-item" href="{% url 'microalbumin_report' test.test_id %}">Microalbumin Report - {{ test.test_id }}</a>
-                                {% endfor %}
-                            </div>
-                        </li>
-                        
                         <li class="nav-item">
                             <a class="nav-link" href="{% url 'about' %}"><i class="far fa-address-card"></i> About</a>
                         </li>
@@ -121,29 +105,36 @@
         </div>
     </nav>
 
-    <!-- Hero Image Section -->
-    <div class="hero-image">
-        <div class="hero-text">
-           <!--  <img src="{% static 'images/background.jpeg' %}">-->
+    <!-- Main Content Section -->
+    <div class="main-content">
+        <div class="container mt-4">
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert {% if message.tags %}alert-{{ message.tags }}{% else %}alert-info{% endif %} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+            {% block content %}
+            {% endblock %}
         </div>
     </div>
 
-    <div class="container mt-4">
-        {% if messages %}
-            {% for message in messages %}
-                <div class="alert {% if message.tags %}alert-{{ message.tags }}{% else %}alert-info{% endif %}" role="alert">
-                    {{ message }}
-                </div>
-            {% endfor %}
-        {% endif %}
-        {% block content %}
-        {% endblock %}
-    </div>
-
+    <!-- Footer Section -->
     <footer class="footer mt-auto py-2 bg-dark">
         <div class="container text-center">
             <span class="text-light">&copy; 2025 Pathology Management System. All rights reserved.</span>
         </div>
     </footer>
+
+    <!-- Auto-hide alerts after 3 seconds -->
+    <script>
+        setTimeout(function() {
+            $(".alert").alert('close');
+        }, 3000);
+    </script>
 </body>
 </html>

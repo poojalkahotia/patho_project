@@ -11,7 +11,7 @@
         <div class="form-row">
             <div class="col-md-6 mb-3">
                 <label for="id_test_id">Test ID:</label>
-                <input type="text" name="test_id" id="test_id" value="{{ next_test_id }}" class="form-control">
+                <input type="text" name="test_id" id="test_id" value="{{ form.test_id.value|default:next_test_id }}" class="form-control">
             </div>
             <!-- Patient Dropdown -->
             <div class="col-md-6 mb-3">
@@ -60,95 +60,95 @@
         <div class="form-row">
             <div class="col-md-4 mb-3">
                 <label for="id_test_date">Test Date:</label>
-                <input type="date" name="test_date" id="id_test_date" class="form-control">
+                <input type="date" name="test_date" id="id_test_date" class="form-control" value="{{ form.test_date.value|default:'' }}">
             </div>
             <div class="col-md-4 mb-3">
                 <label for="id_colour">Colour:</label>
-                <input type="number" name="colour" id="id_colour" class="form-control" step="0.01">
+                <input type="number" name="colour" id="id_colour" class="form-control" step="0.01" value="{{ form.test_date.value|default:'' }}">
             </div>
             <div class="col-md-4 mb-3">
                 <label for="id_appearance">Appearance:</label>
-                <input type="number" name="appearance" id="id_appearance" class="form-control" step="0.01">
+                <input type="number" name="appearance" id="id_appearance" class="form-control" step="0.01" value="{{ form.test_date.value|default:'' }}">
             </div>
         </div>
         <div class="form-row">
             <div class="col-md-4 mb-3">
                 <label for="id_sediment">Sediment:</label>
-                <input type="number" name="sediment" id="id_sediment" class="form-control" step="0.01">
+                <input type="number" name="sediment" id="id_sediment" class="form-control" step="0.01" value="{{ form.test_date.value|default:'' }}">
             </div>
             <div class="col-md-4 mb-3">
                 <label for="id_reaction">Reaction:</label>
-                <input type="number" name="reaction" id="id_reaction" class="form-control" step="0.01">
+                <input type="number" name="reaction" id="id_reaction" class="form-control" step="0.01" value="{{ form.test_date.value|default:'' }}">
             </div>
             <div class="col-md-4 mb-3">
                 <label for="id_albumin">Albumin:</label>
-                <input type="number" name="albumin" id="id_albumin" class="form-control" step="0.01">
+                <input type="number" name="albumin" id="id_albumin" class="form-control" step="0.01" value="{{ form.test_date.value|default:'' }}">
             </div>
         </div>
         <div class="form-row">
             <div class="col-md-4 mb-3">
                 <label for="id_sugar">Sugar:</label>
-                <input type="number" name="sugar" id="id_sugar" class="form-control" step="0.01">
+                <input type="number" name="sugar" id="id_sugar" class="form-control" step="0.01" value="{{ form.test_date.value|default:'' }}">
             </div>
             <div class="col-md-4 mb-3">
                 <label for="id_puscells">Pus Cells:</label>
-                <input type="number" name="puscells" id="id_puscells" class="form-control" step="0.01">
+                <input type="number" name="puscells" id="id_puscells" class="form-control" step="0.01" value="{{ form.test_date.value|default:'' }}">
             </div>
             <div class="col-md-4 mb-3">
                 <label for="id_rbc">RBC:</label>
-                <input type="number" name="rbc" id="id_rbc" class="form-control" step="0.01">
+                <input type="number" name="rbc" id="id_rbc" class="form-control" step="0.01" value="{{ form.test_date.value|default:'' }}">
             </div>
         </div>
         <div class="form-row">
             <div class="col-md-4 mb-3">
                 <label for="id_epithelialcells">Epithelial Cells:</label>
-                <input type="number" name="epithelialcells" id="id_epithelialcells" class="form-control" step="0.01">
+                <input type="number" name="epithelialcells" id="id_epithelialcells" class="form-control" step="0.01" value="{{ form.test_date.value|default:'' }}">
             </div>
             <div class="col-md-4 mb-3">
                 <label for="id_bilesalt">Bile Salt:</label>
-                <input type="number" name="bilesalt" id="id_bilesalt" class="form-control" step="0.01">
+                <input type="number" name="bilesalt" id="id_bilesalt" class="form-control" step="0.01" value="{{ form.test_date.value|default:'' }}">
             </div>
             <div class="col-md-4 mb-3">
                 <label for="id_aceyone">Aceyone:</label>
-                <input type="number" name="aceyone" id="id_aceyone" class="form-control" step="0.01">
+                <input type="number" name="aceyone" id="id_aceyone" class="form-control" step="0.01" value="{{ form.test_date.value|default:'' }}">
             </div>
         </div>
         <div class="form-row">
             <div class="col-md-4 mb-3">
                 <label for="id_casts">Casts:</label>
-                <input type="text" name="casts" id="id_casts" class="form-control">
+                <input type="text" name="casts" id="id_casts" class="form-control" value="{{ form.test_date.value|default:'' }}">
             </div>
             <div class="col-md-4 mb-3">
                 <label for="id_crystals">Crystals:</label>
-                <input type="number" name="crystals" id="id_crystals" class="form-control" step="0.01">
+                <input type="number" name="crystals" id="id_crystals" class="form-control" step="0.01" value="{{ form.crystals.value|default:'' }}">
             </div>
             <div class="col-md-4 mb-3">
                 <label for="id_microorganism">Microorganism:</label>
-                <input type="number" name="microorganism" id="id_microorganism" class="form-control" step="0.01">
+                <input type="number" name="microorganism" id="id_microorganism" class="form-control" step="0.01" value="{{ form.microorganism.value|default:'' }}">
             </div>
         </div>
         <div class="form-row">
             <div class="col-md-4 mb-3">
                 <label for="id_bilepigment">Bile Pigment:</label>
-                <input type="number" name="bilepigment" id="id_bilepigment" class="form-control" step="0.01">
+                <input type="number" name="bilepigment" id="id_bilepigment" class="form-control" step="0.01" value="{{ form.bilepigment.value|default:'' }}">
             </div>
             <div class="col-md-4 mb-3">
                 <label for="id_occultblood">Occult Blood:</label>
-                <input type="text" name="occultblood" id="id_occultblood" class="form-control">
+                <input type="text" name="occultblood" id="id_occultblood" class="form-control" value="{{ form.occultblood.value|default:'' }}">
             </div>
             <div class="col-md-4 mb-3">
                 <label for="id_other_test">Other Test:</label>
-                <input type="text" name="other_test" id="id_other_test" class="form-control">
+                <input type="text" name="other_test" id="id_other_test" class="form-control" value="{{ form.other_test.value|default:'' }}">
             </div>
         </div>
         <div class="form-row">
             <div class="col-md-4 mb-3">
                 <label for="id_other_test_result">Other Test Result:</label>
-                <input type="text" name="other_test_result" id="id_other_test_result" class="form-control">
+                <input type="text" name="other_test_result" id="id_other_test_result" class="form-control" value="{{ form.other_test_result.value|default:'' }}">
             </div>
             <div class="col-md-8 mb-3">
                 <label for="id_remarks">Remarks:</label>
-                <textarea name="remarks" id="id_remarks" class="form-control" rows="3"></textarea>
+                <textarea name="remarks" id="id_remarks" class="form-control" value="{{ form.remarks.value|default:'' }}" rows="3"></textarea>
             </div>
         </div>
 
@@ -197,7 +197,6 @@
         }
     }
 
-    // Function to fetch and display patient details
     function fetchPatientDetails() {
         const patientId = document.getElementById('id_patient_id').value;
         if (patientId) {
@@ -230,10 +229,10 @@
                                 </div>
                                 <div class="form-row">
                                     <div class="col-md-6 mb-3">
-                                        <p><strong>Referred By Doctor:</strong> ${data.refbydoctor ? data.refbydoctor.doctorname : 'N/A'}</p>
+                                        <p><strong>Referred By Doctor:</strong> ${data.doctorname}</p>
                                     </div>
                                     <div class="col-md-6 mb-3">
-                                        <p><strong>Doctor Email:</strong> ${data.refbydoctor ? data.refbydoctor.email : 'N/A'}</p>
+                                        <p><strong>Doctor Email:</strong> ${data.doctoremail}</p>
                                     </div>
                                 </div>
                             </div>
@@ -253,11 +252,37 @@
         // Check if test_id is not empty
         if (testId) {
             // Redirect to the report URL with the test_id
-            window.location.href = "{% url 'haematology_report' 0 %}".replace("0", testId);
+            window.location.href = "{% url 'urine_report' 0 %}".replace("0", testId);
         } else {
             alert("Please enter a valid Test ID.");
         }
     }
+
+    // Fetch the next test_id when the page loads
+    document.addEventListener('DOMContentLoaded', function () {
+        fetchNextTestId();
+    });
+
+    // Function to fetch the next test_id
+    function fetchNextTestId() {
+        fetch("{% url 'get_next_test_id' 'Urine' %}")
+            .then(response => response.json())
+            .then(data => {
+                if (data.next_test_id) {
+                    // Update the test_id field in the form
+                    document.getElementById('id_test_id').value = data.next_test_id;
+                }
+            })
+            .catch(error => console.error('Error fetching next test_id:', error));
+    }
+
+    document.getElementById('urineForm').addEventListener('submit', function(event) {
+        const testDate = document.getElementById('id_test_date').value;
+        if (!testDate) {
+            alert('Please select a date for the test.');  // Show pop-up message
+            event.preventDefault();  // Prevent form submission
+        }
+    });
 </script>
 
 {% endblock content %}

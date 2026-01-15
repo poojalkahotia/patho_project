@@ -1,106 +1,292 @@
 {% extends "pathoapp/base.html" %}
 {% load form_extras %}
 {% block content %}
-<div class="container mt-5">
+
+<div class="container mt-3">
+       <!-- Success Message Display -->
+       {% if messages %}
+       {% for message in messages %}
+           <div class="alert alert-success alert-dismissible fade show" role="alert">
+               {{ message }}
+               <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                   <span aria-hidden="true">&times;</span>
+               </button>
+           </div>
+       {% endfor %}
+   {% endif %}
     <h2 class="mb-4">Update Haematology Test - ID: {{ test_id }}</h2>
-
-    <!-- Start of Patient Information Card -->
-    <div class="card mb-4">
-        <div class="card-header">
-            <h4 class="card-title">Patient Information</h4>
-        </div>
-        <div class="card-body">
-            <div class="form-row">
-                <div class="col-md-6 mb-3">
-                    <label for="id_patient_name">Patient Name:</label>
-                    <input type="text" id="id_patient_name" value="{{ patient_data.patientname }}" class="form-control" disabled>
-                </div>
-                <div class="col-md-6 mb-3">
-                    <label for="id_patient_age">Patient Age:</label>
-                    <input type="text" id="id_patient_age" value="{{ patient_data.age }}" class="form-control" disabled>
-                </div>
-            </div>
-
-            <div class="form-row">
-                <div class="col-md-6 mb-3">
-                    <label for="id_patient_gender">Patient Gender:</label>
-                    <input type="text" id="id_patient_gender" value="{{ patient_data.gender }}" class="form-control" disabled>
-                </div>
-                <div class="col-md-6 mb-3">
-                    <label for="id_patient_mobile">Patient Mobile:</label>
-                    <input type="text" id="id_patient_mobile" value="{{ patient_data.mobile }}" class="form-control" disabled>
-                </div>
-            </div>
-
-            <div class="form-row">
-                <div class="col-md-6 mb-3">
-                    <label for="id_patient_email">Patient Email:</label>
-                    <input type="text" id="id_patient_email" value="{{ patient_data.email }}" class="form-control" disabled>
-                </div>
-            </div>
-
-            <!-- New Fields for Referring Doctor and Doctor Email -->
-            <div class="form-row">
-                <div class="col-md-6 mb-3">
-                    <label for="id_refbydoctor">Referred by Doctor:</label>
-                    <input type="text" id="id_refbydoctor" name="refbydoctor" value="{{ patient_data.refbydoctor }}" class="form-control" disabled>
-                </div>
-                <div class="col-md-6 mb-3">
-                    <label for="id_doctor_email">Doctor Email:</label>
-                    <input type="email" id="id_doctor_email" name="doctor_email" value="{{ patient_data.doctor_email }}" class="form-control" disabled>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!-- End of Patient Information Card -->
-
-    <!-- Haematology Test Update Form -->
-    <form method="post" class="needs-validation" novalidate>
+    <form method="post" class="needs-validation" novalidate id="haematologyForm">
         {% csrf_token %}
 
-        {% if form.errors %}
-            <div class="alert alert-danger">
-                <strong>There were errors with your submission:</strong>
-                <ul>
-                    {% for field in form %}
-                        {% if field.errors %}
-                            <li>{{ field.label }}: {{ field.errors|striptags }}</li>
-                        {% endif %}
-                    {% endfor %}
-                </ul>
-            </div>
-        {% endif %}
-
+        <!-- Test ID Field -->
         <div class="form-row">
             <div class="col-md-6 mb-3">
-                {{ form.patient_id.label_tag }}: {{ form.patient_id }}
+                <label for="id_test_id">Test ID:</label>
+                <input type="text" name="test_id" id="test_id" value="{{ form.instance.test_id }}" class="form-control" readonly>
             </div>
+            <!-- Patient Dropdown -->
             <div class="col-md-6 mb-3">
-                {{ form.test_date.label_tag }}: {{ form.test_date|add_class:"form-control" }}
+                <label for="patient_dropdown">Select Patient:</label>
+                <div class="input-group">
+                    <select id="patient_dropdown" class="form-control" onchange="updatePatientId()">
+                        <option value="">Select a patient</option>
+                        {% for patient in patients %}
+                            <option value="{{ patient.patientid }}" data-doctor="{{ patient.refbydoctor.doctorname }}"
+                                {% if patient.patientid == form.instance.patient.patientid %}selected{% endif %}>
+                                {{ patient.patientname }} ({{ patient.patientid }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
             </div>
         </div>
 
-        <!-- Other fields from form -->
+        <!-- Patient ID and Doctor Name -->
         <div class="form-row">
-            {% for field in form %}
-                {% if field.name not in 'patient_id test_date' %}
+            <div class="col-md-6 mb-3">
+                <label for="id_patient_id">Patient ID:</label>
+                <input type="text" name="patient_id" id="id_patient_id" class="form-control" value="{{ form.instance.patient.patientid }}" readonly>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label for="id_doctor">Doctor Name:</label>
+                <input type="text" name="doctor" id="id_doctor" class="form-control" value="{% if doctor_data %}{{ doctor_data.doctorname }}{% else %}No Doctor Assigned{% endif %}" readonly>
+            </div>
+        </div>
+
+        <!-- Show Details Button -->
+        <div class="form-row">
+            <div class="col-md-12 mb-3 align-self-end">
+                <button type="button" class="btn btn-primary" onclick="fetchPatientDetails()">Show Details</button>
+            </div>
+        </div>
+
+        <!-- Patient Details Card -->
+        <div class="card patient-details-card mb-4" id="patient_details">
+            <div class="card-header">Patient Details</div>
+            <div class="card-body">
+                <div class="form-row">
                     <div class="col-md-4 mb-3">
-                        {{ field.label_tag }}: {{ field|add_class:"form-control" }}
-                        {% if field.errors %}
-                            <div class="text-danger">{{ field.errors|striptags }}</div>
-                        {% endif %}
+                        <p><strong>Name:</strong> {{ form.instance.patient.patientname }}</p>
                     </div>
-                {% endif %}
-            {% endfor %}
+                    <div class="col-md-4 mb-3">
+                        <p><strong>Age:</strong> {{ form.instance.patient.age }}</p>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <p><strong>Gender:</strong> {{ form.instance.patient.gender }}</p>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="col-md-6 mb-3">
+                        <p><strong>Mobile:</strong> {{ form.instance.patient.mobile }}</p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <p><strong>Email:</strong> {{ form.instance.patient.email }}</p>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="col-md-6 mb-3">
+                        <p><strong>Referred By Doctor:</strong> {{ form.instance.doctor.doctorname }}</p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <p><strong>Doctor Email:</strong> {{ form.instance.doctor.email }}</p>
+                    </div>
+                </div>
+            </div>
         </div>
 
-        <!-- Form Submission Buttons -->
+        <!-- Haematology Test Fields -->
         <div class="form-row">
-            <div class="col-md-12">
-                <button type="submit" class="btn btn-success">Update</button>
-                <a href="{% url 'viewhaematology' %}" class="btn btn-secondary">Cancel</a>
+            <div class="col-md-4 mb-3">
+                <label for="id_test_date">Test Date:</label>
+                <input type="date" name="test_date" id="id_test_date" class="form-control" value="{{ form.instance.test_date|date:'Y-m-d' }}">
+            </div>
+            <div class="col-md-4 mb-3">
+                <label for="id_haemoglobin">Haemoglobin:</label>
+                <input type="number" name="haemoglobin" id="id_haemoglobin" class="form-control" step="0.01" value="{{ form.instance.haemoglobin }}">
+            </div>
+            <div class="col-md-4 mb-3">
+                <label for="id_rbc_count">RBC Count:</label>
+                <input type="number" name="rbc_count" id="id_rbc_count" class="form-control" step="0.01" value="{{ form.instance.rbc_count }}">
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="col-md-4 mb-3">
+                <label for="id_platelets">Platelets:</label>
+                <input type="number" name="platelets" id="id_platelets" class="form-control" step="0.01" value="{{ form.instance.platelets }}">
+            </div>
+            <div class="col-md-4 mb-3">
+                <label for="id_pcv">PCV:</label>
+                <input type="number" name="pcv" id="id_pcv" class="form-control" step="0.01" value="{{ form.instance.pcv }}">
+            </div>
+            <div class="col-md-4 mb-3">
+                <label for="id_mcv">MCV:</label>
+                <input type="number" name="mcv" id="id_mcv" class="form-control" step="0.01" value="{{ form.instance.mcv }}">
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="col-md-4 mb-3">
+                <label for="id_mch">MCH:</label>
+                <input type="number" name="mch" id="id_mch" class="form-control" step="0.01" value="{{ form.instance.mch }}">
+            </div>
+            <div class="col-md-4 mb-3">
+                <label for="id_mchc">MCHC:</label>
+                <input type="number" name="mchc" id="id_mchc" class="form-control" step="0.01" value="{{ form.instance.mchc }}">
+            </div>
+            <div class="col-md-4 mb-3">
+                <label for="id_reticulocyte_count">Reticulocyte Count:</label>
+                <input type="number" name="reticulocyte_count" id="id_reticulocyte_count" class="form-control" step="0.01" value="{{ form.instance.reticulocyte_count }}">
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="col-md-4 mb-3">
+                <label for="id_bleeding_time">Bleeding Time:</label>
+                <input type="number" name="bleeding_time" id="id_bleeding_time" class="form-control" step="0.01" value="{{ form.instance.bleeding_time }}">
+            </div>
+            <div class="col-md-4 mb-3">
+                <label for="id_clotting_time">Clotting Time:</label>
+                <input type="number" name="clotting_time" id="id_clotting_time" class="form-control" step="0.01" value="{{ form.instance.clotting_time }}">
+            </div>
+            <div class="col-md-4 mb-3">
+                <label for="id_eosinophil_exam">Eosinophil Exam:</label>
+                <input type="number" name="eosinophil_exam" id="id_eosinophil_exam" class="form-control" step="0.01" value="{{ form.instance.eosinophil_exam }}">
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="col-md-4 mb-3">
+                <label for="id_sickling_exam">Sickling Exam:</label>
+                <input type="text" name="sickling_exam" id="id_sickling_exam" class="form-control" 
+                       value="{% if form.instance.sickling_exam %}{{ form.instance.sickling_exam }}{% endif %}">
+            </div>
+            <div class="col-md-4 mb-3">
+                <label for="id_other_test">Other Test:</label>
+                <input type="text" name="other_test" id="id_other_test" class="form-control" 
+                       value="{% if form.instance.other_test %}{{ form.instance.other_test }}{% endif %}">
+            </div>
+            <div class="col-md-4 mb-3">
+                <label for="id_result">Result:</label>
+                <input type="text" name="result" id="id_result" class="form-control" 
+                       value="{% if form.instance.result %}{{ form.instance.result }}{% endif %}">
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="col-md-4 mb-3">
+                <label for="id_normal_value">Normal Value:</label>
+                <input type="text" name="normal_value" id="id_normal_value" class="form-control" 
+                       value="{% if form.instance.normal_value %}{{ form.instance.normal_value }}{% endif %}">
+            </div>
+            <div class="col-md-8 mb-3">
+                <label for="id_remarks">Remarks:</label>
+                <textarea name="remarks" id="id_remarks" class="form-control" rows="3">{% if form.instance.remarks %}{{ form.instance.remarks }}{% endif %}</textarea>
+            </div>
+        </div>
+        </div>
+
+        <!-- Email Options -->
+        <div class="form-row">
+            <div class="col-md-12 mb-3">
+                <input type="checkbox" id="send_patient_email" name="send_patient_email">
+                <label for="send_patient_email">Send Email to Patient</label>
+            </div>
+            <div class="col-md-12 mb-3">
+                <input type="checkbox" id="send_doctor_email" name="send_doctor_email">
+                <label for="send_doctor_email">Send Email to Doctor</label>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="form-row">
+            <div class="col-md-12 mb-3 text-right">
+                <button type="submit" class="btn btn-success btn-lg">Update</button>
+                <a href="{% url 'viewhaematology' %}" class="btn btn-secondary btn-lg">Cancel</a>
+                <button type="button" class="btn btn-primary btn-lg" onclick="downloadPDF()">PDF</button>
+                <button type="button" class="btn btn-primary btn-lg" onclick="generateReport()">Report</button>
             </div>
         </div>
     </form>
 </div>
+
+<script>
+    // Function to update patient ID and doctor name when a patient is selected
+    function updatePatientId() {
+        const dropdown = document.getElementById('patient_dropdown');
+        const selectedPatientId = dropdown.value; // Get the selected patient ID
+        const selectedOption = dropdown.options[dropdown.selectedIndex];
+        const doctorName = selectedOption.getAttribute('data-doctor'); // Get the doctor's name
+
+        const patientIdInput = document.getElementById('id_patient_id'); // Patient ID input field
+        const doctorInput = document.getElementById('id_doctor'); // Doctor input field
+
+        // Update the patient ID and doctor name fields
+        if (selectedPatientId) {
+            patientIdInput.value = selectedPatientId;
+            doctorInput.value = doctorName || 'N/A'; // Set doctor name or 'N/A' if not available
+        } else {
+            patientIdInput.value = ''; // Clear the field if no patient is selected
+            doctorInput.value = ''; // Clear the doctor field
+        }
+    }
+
+    // Function to fetch and display patient details
+    function fetchPatientDetails() {
+        const patientId = document.getElementById('id_patient_id').value;
+        if (patientId) {
+            fetch(`/get_patient_data?patient_id=${patientId}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.error) {
+                        alert(data.error);
+                    } else {
+                        document.getElementById('patient_details').innerHTML = `
+                            <div class="card-body">
+                                <div class="form-row">
+                                    <div class="col-md-4 mb-3">
+                                        <p><strong>Name:</strong> ${data.patientname}</p>
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <p><strong>Age:</strong> ${data.age}</p>
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <p><strong>Gender:</strong> ${data.gender}</p>
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="col-md-6 mb-3">
+                                        <p><strong>Mobile:</strong> ${data.mobile}</p>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <p><strong>Email:</strong> ${data.email}</p>
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="col-md-6 mb-3">
+                                        <p><strong>Referred By Doctor:</strong> ${data.refbydoctor ? data.refbydoctor.doctorname : 'N/A'}</p>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <p><strong>Doctor Email:</strong> ${data.refbydoctor ? data.refbydoctor.email : 'N/A'}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }
+                })
+                .catch(error => alert('An error occurred: ' + error));
+        } else {
+            alert('Please select a patient first.');
+        }
+    }
+
+    function generateReport() {
+        // Get the test_id value from the form
+        var testId = document.getElementById('test_id').value;
+
+        // Check if test_id is not empty
+        if (testId) {
+            // Redirect to the report URL with the test_id
+            window.location.href = "{% url 'haematology_report' 0 %}".replace("0", testId);
+        } else {
+            alert("Please enter a valid Test ID.");
+        }
+    }
+</script>
+
 {% endblock content %}

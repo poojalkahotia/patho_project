@@ -1,73 +1,105 @@
 {% extends "pathoapp/base.html" %}
 {% load static %}
 {% block content %}
-<div class="container" style="margin-top:20px">
+<div class="container mt-4">
     <h2 class="text-center">Update Patient</h2>
-    <br>
 
-    <!-- Display Success Message if Update is Successful -->
+    <!-- Display success or error messages -->
     {% if messages %}
+    <div class="alert alert-success" role="alert">
         {% for message in messages %}
-            <div class="alert alert-{{ message.tags }} mt-3" role="alert">
-                {{ message }}
-            </div>
+            {{ message }}
         {% endfor %}
+    </div>
     {% endif %}
 
-    <form method="post" action="" enctype="multipart/form-data">
-        {% csrf_token %}
+    <div class="card">
+        <div class="card-body">
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="row">
+                    <div class="col-md-6">
+                        <!-- Patient ID Field (Read-only) -->
+                        <label for="patientid">Patient ID</label>
+                        <input type="number" class="form-control" name="patientid" value="{{ patient.patientid }}" readonly>
 
-        <!-- Patient ID Field (Read-only) -->
-        <label>Patient ID</label>
-        <input type="text" class="form-control" name="patientid" value="{{ patient.patientid }}" readonly>
+                        <label for="patientname" class="mt-3">Patient Name</label>
+                        <input type="text" class="form-control" name="patientname" value="{{ patient.patientname }}" required>
 
-        <!-- Patient Name Field -->
-        <label>Patient Name</label>
-        <input type="text" class="form-control" name="patientname" value="{{ patient.patientname }}" required>
+                        <label for="recondate" class="mt-3">Recommended Date</label>
+                        <input type="date" class="form-control" name="recondate" value="{{ patient.recondate|date:'Y-m-d' }}" required>
 
-        <!-- Recommended Date Field -->
-        <label>Recommended Date</label>
-        <input type="date" class="form-control" name="recondate" value="{{ patient.recondate|date:'Y-m-d' }}" required>
+                        <label for="age" class="mt-3">Age</label>
+                        <input type="number" class="form-control" name="age" value="{{ patient.age }}" required>
 
-        <!-- Age Field -->
-        <label>Age</label>
-        <input type="number" class="form-control" name="age" value="{{ patient.age }}" required>
+                        <label class="mt-3">Gender</label>
+                        <div>
+                            <input type="radio" name="gender" value="MALE" {% if patient.gender == "MALE" %}checked{% endif %}> Male 
+                            <input type="radio" name="gender" value="FEMALE" {% if patient.gender == "FEMALE" %}checked{% endif %}> Female
+                            <input type="radio" name="gender" value="OTHER" {% if patient.gender == "OTHER" %}checked{% endif %}> Other 
+                        </div>
+                    </div>
 
-        <!-- Gender Radio Buttons -->
-        <label>Gender</label>
-        <div>
-            <input type="radio" name="gender" value="Male" {% if patient.gender == "Male" %}checked{% endif %}> Male
-            <input type="radio" name="gender" value="Female" {% if patient.gender == "Female" %}checked{% endif %}> Female
-            <input type="radio" name="gender" value="Other" {% if patient.gender == "Other" %}checked{% endif %}> Other
+                    <div class="col-md-6">
+                        <label for="mobile" class="mt-3">Contact</label>
+                        <input type="text" class="form-control" name="mobile" value="{{ patient.mobile }}" required>
+
+                        <label for="email" class="mt-3">Email</label>
+                        <input type="email" class="form-control" name="email" value="{{ patient.email }}" required>
+
+                        <label for="address" class="mt-3">Address</label>
+                        <textarea name="address" class="form-control" id="address" rows="3">{{ patient.address }}</textarea>
+
+                        <!-- Referred By Doctor Dropdown -->
+                        <label for="refbydoctor" class="mt-3">Referred By Doctor</label>
+                        <select name="refbydoctor" class="form-control" id="refbydoctor" required>
+                            <option value="" disabled>Select Doctor</option>
+                            {% for doctor in doctors %}
+                                <option value="{{ doctor.doctorname }}" {% if patient.refbydoctor and patient.refbydoctor.doctorname == doctor.doctorname %}selected{% endif %}>
+                                    {{ doctor.doctorname }}
+                                </option>
+                            {% endfor %}
+                        </select>
+
+                        <!-- Doctor Email Display -->
+                        <label for="doctoremail" class="mt-3">Doctor's Email</label>
+                        <input type="email" class="form-control" id="doctoremail" value="{{ patient.refbydoctor.email }}" readonly>
+                    </div>
+                </div>
+
+                <!-- Submit and Cancel Buttons -->
+                <div class="text-center mt-4">
+                    <div class="d-flex justify-content-center gap-6">
+                        <input type="submit" name="updatepatient_submit" value="Update" class="btn btn-primary">
+                        <a href="{% url 'viewpatient' %}" class="btn btn-danger">Cancel</a>
+                    </div>
+                </div>
+            </form>
         </div>
-        <br>
-
-        <!-- Mobile Field -->
-        <label>Mobile</label>
-        <input type="text" class="form-control" name="mobile" value="{{ patient.mobile }}" required>
-
-        <!-- Email Field -->
-        <label>Email</label>
-        <input type="email" class="form-control" name="email" value="{{ patient.email }}" required>
-
-        <!-- Address Field -->
-        <label>Address</label>
-        <textarea name="address" class="form-control" rows="3" required>{{ patient.address }}</textarea>
-
-        <!-- Referred By Doctor Dropdown -->
-        <label for="refbydoctor" class="mt-3">Referred By Doctor</label>
-        <select name="refbydoctor" class="form-control" required>
-            <option value="" disabled>Select Doctor</option>
-            {% for doctor in doctors %}
-                <option value="{{ doctor.doctorname }}" {% if patient.refbydoctor and patient.refbydoctor.doctorname == doctor.doctorname %}selected{% endif %}>
-                    {{ doctor.doctorname }}
-                </option>
-            {% endfor %}
-        </select>
-
-        <br>
-        <!-- Submit Button -->
-        <input type="submit" name="updatepatient_submit" value="Update" class="form-control btn btn-primary">
-    </form>
+    </div>
 </div>
+
+<!-- AJAX Script to fetch doctor's email -->
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+<script type="text/javascript">
+    $(document).ready(function(){
+        $('#refbydoctor').change(function(){
+            var doctorName = $(this).val();  // Get selected doctor's name
+            
+            if (doctorName) {
+                $.ajax({
+                    url: '{% url "get_doctor_email" %}',  // URL of the view to get doctor's email
+                    data: {
+                        'doctorname': doctorName  // Send selected doctor name
+                    },
+                    success: function(response) {
+                        $('#doctoremail').val(response.email);  // Set email field with the response
+                    }
+                });
+            } else {
+                $('#doctoremail').val('');  // Clear email field if no doctor is selected
+            }
+        });
+    });
+</script>
 {% endblock %}

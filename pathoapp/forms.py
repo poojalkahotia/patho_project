@@ -1,6 +1,7 @@
 from django import forms
 from .models import *
 from django.contrib.auth.forms import PasswordResetForm, SetPasswordForm
+from django.core.exceptions import ValidationError
 
 class ForgotPasswordForm(PasswordResetForm):
     email = forms.EmailField(
@@ -50,7 +51,7 @@ class HaematologyForm(forms.ModelForm):
     class Meta:
         model = Haematology
         fields = [
-            'test_date', 'haemoglobin', 'rbc_count', 'platelets',
+             'doctor','test_date', 'haemoglobin', 'rbc_count', 'platelets',
             'pcv', 'mcv', 'mch', 'mchc', 'reticulocyte_count', 'bleeding_time', 'clotting_time',
             'eosinophil_exam', 'sickling_exam', 'other_test', 'result', 'normal_value', 'remarks'
         ]
@@ -105,7 +106,16 @@ class HaematologyForm(forms.ModelForm):
             'clotting_time': 'Normal range: 8-15 minutes.',
             'eosinophil_exam': 'Normal range: 1-6%.',
         }
-        
+    
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['test_date'].required = False  # Make the field not required
+    
+    def clean_test_date(self):
+        test_date = self.cleaned_data.get('test_date')
+        if not test_date:
+            raise ValidationError("Please select a date for the test.")
+        return test_date    
 
 class PathoinfoForm(forms.ModelForm):
     class Meta:
@@ -127,37 +137,68 @@ class PathoinfoForm(forms.ModelForm):
             'term2': forms.TextInput(attrs={'class': 'form-control'}),  # Updated field name
             
          }
+        
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['test_date'].required = False  # Make the field not required
+    
+    def clean_test_date(self):
+        test_date = self.cleaned_data.get('test_date')
+        if not test_date:
+            raise ValidationError("Please select a date for the test.")
+        return test_date    
+    
 
 
 class BloodSugarForm(forms.ModelForm):
     class Meta:
         model = BloodSugar
         fields = [
-            'test_id', 'test_date', 'doctor', 'bloodfas', 'bloodpp', 'bloodrandom',
+            'doctor','test_id', 'test_date',  'bloodfas', 'bloodpp', 'bloodrandom',
             'urinefas', 'urinepp', 'urinerandom', 'acetone', 'other_test', 'result',
-            'normal_value', 'remarks', 'patientname', 'age', 'gender', 'mobile', 'email'
+            'normal_value', 'remarks'
         ]
         widgets = {
             'test_id': forms.TextInput(attrs={'readonly': 'readonly'}),
             'test_date': forms.DateInput(attrs={'type': 'date'}),
-            'doctor': forms.TextInput(attrs={'readonly': 'readonly'}),
             'remarks': forms.Textarea(attrs={'rows': 3}),
         }
+        
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['test_date'].required = False  # Make the field not required
+    
+    def clean_test_date(self):
+        test_date = self.cleaned_data.get('test_date')
+        if not test_date:
+            raise ValidationError("Please select a date for the test.")
+        return test_date    
+    
 
 class KidneyForm(forms.ModelForm):
     class Meta:
         model = Kidney
         fields = [
             'test_id', 'test_date', 'doctor', 'bloodurea', 'serumcreatinine', 'bun',
-            'uricacid', 'other_test', 'result', 'normal_value', 'remarks',
-            'patientname', 'age', 'gender', 'mobile', 'email'
+            'uricacid', 'other_test', 'result', 'normal_value', 'remarks'
+            
         ]
         widgets = {
             'test_id': forms.TextInput(attrs={'readonly': 'readonly'}),
             'test_date': forms.DateInput(attrs={'type': 'date'}),
-            'doctor': forms.TextInput(attrs={'readonly': 'readonly'}),
             'remarks': forms.Textarea(attrs={'rows': 3}),
         }
+    
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['test_date'].required = False  # Make the field not required
+    
+    def clean_test_date(self):
+        test_date = self.cleaned_data.get('test_date')
+        if not test_date:
+            raise ValidationError("Please select a date for the test.")
+        return test_date    
+    
         
 class UrineForm(forms.ModelForm):
     class Meta:
@@ -166,41 +207,83 @@ class UrineForm(forms.ModelForm):
             'test_id', 'test_date', 'doctor', 'colour', 'appearance', 'sediment',
             'reaction', 'albumin', 'sugar', 'puscells', 'rbc', 'epithelialcells',
             'bilesalt', 'aceyone', 'casts', 'crystals', 'microorganism', 'bilepigment',
-            'occultblood', 'other_test', 'other_test_result', 'remarks',
-            'patientname', 'age', 'gender', 'mobile', 'email'
+            'occultblood', 'other_test', 'other_test_result', 'remarks'
+            
         ]
         widgets = {
             'test_id': forms.TextInput(attrs={'readonly': 'readonly'}),
             'test_date': forms.DateInput(attrs={'type': 'date'}),
-            'doctor': forms.TextInput(attrs={'readonly': 'readonly'}),
             'remarks': forms.Textarea(attrs={'rows': 3}),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['test_date'].required = False  # Make the field not required
+    
+    def clean_test_date(self):
+        test_date = self.cleaned_data.get('test_date')
+        if not test_date:
+            raise ValidationError("Please select a date for the test.")
+        return test_date    
 
 class HivForm(forms.ModelForm):
     class Meta:
         model = Hiv
         fields = [
             'test_id', 'test_date', 'doctor', 'hiv', 'other_test', 'result',
-            'normal_value', 'remarks', 'patientname', 'age', 'gender', 'mobile', 'email'
+            'normal_value', 'remarks'
         ]
         widgets = {
             'test_id': forms.TextInput(attrs={'readonly': 'readonly'}),
             'test_date': forms.DateInput(attrs={'type': 'date'}),
-            'doctor': forms.TextInput(attrs={'readonly': 'readonly'}),
             'remarks': forms.Textarea(attrs={'rows': 3}),
         }
+        
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['test_date'].required = False  # Make the field not required
+    
+    def clean_test_date(self):
+        test_date = self.cleaned_data.get('test_date')
+        if not test_date:
+            raise ValidationError("Please select a date for the test.")
+        return test_date    
 
+    
 class MicroalbuminForm(forms.ModelForm):
     class Meta:
         model = Microalbumin
         fields = [
             'test_id', 'test_date', 'doctor', 'colour', 'clarity', 'albumin',
             'creatine', 'acratio', 'other_test', 'result', 'normal_value', 'remark',
-            'patientname', 'age', 'gender', 'mobile', 'email'
+            
         ]
         widgets = {
             'test_id': forms.TextInput(attrs={'readonly': 'readonly'}),
             'test_date': forms.DateInput(attrs={'type': 'date'}),
-            'doctor': forms.TextInput(attrs={'readonly': 'readonly'}),
             'remark': forms.Textarea(attrs={'rows': 3}),
         }
+        
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['test_date'].required = False  # Make the field not required
+    
+    def clean_test_date(self):
+        test_date = self.cleaned_data.get('test_date')
+        if not test_date:
+            raise ValidationError("Please select a date for the test.")
+        return test_date    
+
+class HeadTestForm(forms.ModelForm):
+    class Meta:
+        model = HeadTest
+        fields = ['testname', 'normalvalues']
+        widgets = {
+            'testname': forms.TextInput(attrs={'class': 'form-control'}),
+            'normalvalues': forms.TextInput(attrs={'class': 'form-control'}),
+        }   
+        
+class HeadTemplateForm(forms.ModelForm):
+    class Meta:
+        model = HeadTemplate
+        fields = ['nameoftemplate']         

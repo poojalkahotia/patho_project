@@ -18,8 +18,9 @@
                 {% csrf_token %}
                 <div class="row">
                     <div class="col-md-6">
+                        <!-- Auto-generated Patient ID -->
                         <label for="patientid">Patient ID</label>
-                        <input type="number" class="form-control" name="patientid" required>
+                        <input type="number" class="form-control" name="patientid" value="{{ next_patientid }}" readonly>
 
                         <label for="patientname" class="mt-3">Patient Name</label>
                         <input type="text" class="form-control" name="patientname" required>
@@ -32,9 +33,9 @@
 
                         <label class="mt-3">Gender</label>
                         <div>
-                            <input type="radio" name="gender" value="Male" required> Male 
-                            <input type="radio" name="gender" value="Female" required> Female
-                            <input type="radio" name="gender" value="Other" required> Other 
+                            <input type="radio" name="gender" value="MALE" required> Male 
+                            <input type="radio" name="gender" value="FEMALE" required> Female
+                            <input type="radio" name="gender" value="OTHER" required> Other 
                         </div>
                     </div>
 
@@ -59,12 +60,15 @@
 
                         <!-- Doctor Email Display -->
                         <label for="doctoremail" class="mt-3">Doctor's Email</label>
-                        <input type="email" class="form-control" id="doctoremail" readonly>  <!-- Read-only field for doctor's email -->
+                        <input type="email" class="form-control" id="doctoremail" readonly>
                     </div>
                 </div>
 
                 <div class="text-center mt-4">
-                    <input type="submit" name="addpatient_submit" value="Submit" class="btn btn-primary">
+                    <div class="d-flex justify-content-center gap-4">
+                        <input type="submit" name="addpatient_submit" value="Submit" class="btn btn-success px-4 py-2">
+                        <a href="{% url 'viewpatient' %}" class="btn btn-danger px-4 py-2">Cancel</a>
+                    </div>
                 </div>
             </form>
         </div>

@@ -1,0 +1,77 @@
+{% extends 'pathoapp/base.html' %}
+{% load static %}
+
+{% block title %}Manage Tests{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <div class="row">
+    <!-- Left: Form -->
+    <div class="col-md-6">
+      <h3 class="mb-3 text-primary">🧪 Manage Tests</h3>
+
+      <form method="POST">
+        {% csrf_token %}
+        <!-- Test Name Row -->
+        <div class="row mb-3">
+            <label for="id_testname" class="col-sm-4 col-form-label text-end">Test Name:</label>
+            <div class="col-sm-8">
+              {{ form.testname }}
+            </div>
+        </div>
+
+        <!-- Normal Values Row -->
+        <div class="row mb-3">
+            <label for="id_normalvalues" class="col-sm-4 col-form-label text-end">Normal Values:</label>
+            <div class="col-sm-8">
+              {{ form.normalvalues }}
+            </div>
+        </div>
+
+        <div class="mt-2">
+          <button type="submit" class="btn btn-success" name="action" value="save">Save</button>
+          <button type="submit" class="btn btn-danger" name="action" value="delete" onclick="return confirm('Are you sure you want to delete this test?');">Delete</button>
+          <button type="submit" class="btn btn-secondary" name="action" value="close">Close</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Right: Table of Tests -->
+    <div class="col-md-6">
+      <h5 class="text-success mb-2">📋 Test List</h5>
+      <table class="table table-bordered table-striped">
+        <thead class="table-dark">
+          <tr>
+            <th>Test Name</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for test in tests %}
+            <tr onclick="selectTest('{{ test.testname }}', '{{ test.normalvalues|escapejs }}')" style="cursor: pointer;">
+              <td>{{ test.testname }}</td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td class="text-center text-muted">No tests added yet.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  function selectTest(testname, normalvalues) {
+    const nameInput = document.querySelector('#id_testname');
+    const normalInput = document.querySelector('#id_normalvalues');
+
+    if (nameInput) {
+      nameInput.value = testname;
+    }
+    if (normalInput) {
+      normalInput.value = normalvalues;
+    }
+  }
+</script>
+{% endblock %}

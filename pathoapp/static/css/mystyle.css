@@ -28,27 +28,44 @@
     border-width: 1px; /* Increase thickness */
 }
 
-/* Ensure the row and container have no gaps */
-/* Ensure the container takes full viewport height */
-.home-container {
-    padding: 0;
-    margin: 0;
-    height: 100vh;
-    display: flex;
-    overflow: hidden;
-}
 
-.home-row {
-    margin: 0;
+html, body {
     width: 100%;
-    height: 100vh;
-    display: flex;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden; /* Prevent horizontal scrolling */
 }
 
+/* Navbar */
+.navbar {
+    position: fixed;
+    top: 0;
+    width: 100%;
+    z-index: 1000;
+    height: 56px; /* Default navbar height */
+}
+
+
+/* Ensure main content starts below navbar */
+.main-content {
+    margin-top: 56px; /* Adjust according to navbar height */
+    height: calc(100vh - 56px); /* Subtract navbar height from viewport */
+    overflow-y: auto; /* Enable vertical scrolling */
+    width: 100%;
+}
+
+
+/* Homepage Container */
+.home-container {
+    display: flex;
+    width: 100%;
+    height: calc(100vh - 56px - 56px); /* Adjust height based on navbar and footer height */
+    overflow: hidden; /* Prevent scrolling on homepage */
+}
+
+/* Image section */
 .home-image-col {
-    padding: 0;
-    margin: 0;
-    height: 100vh;
     flex: 1;
     display: flex;
     align-items: center;
@@ -58,19 +75,27 @@
 
 .home-image-col img {
     width: 100%;
-    height: 100%;
+    height: 80%;
     object-fit: cover;
 }
 
+/* Text section */
 .home-text-col {
-    padding: 3rem;
-    height: 100vh;
     flex: 1;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     justify-content: center;
+    padding: 3rem;
     background-color: #f8f9fa;
+}
+/* Footer */
+.footer {
+    flex-shrink: 0; /* Prevent footer from shrinking */
+    text-align: center;
+    padding: 10px;
+    background-color: #343a40;
+    color: white;
 }
 
 /* signup page */
@@ -375,16 +400,19 @@ body {
     display: flex;
     flex-direction: column;
     min-height: 100vh;
-    margin: 0; /* Remove default body margin */
+    margin: 0;/*Remove default body margin */
+    padding: 0;
+    width: 100;
 }
 
 /* Navbar Styles */
 .navbar {
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
     background-color: #343a40; /* Dark background for navbar */
-    padding: 0.5rem 1rem; /* Adjust padding */
+    padding: 0; /* Adjust padding */
     width: 100%; /* Ensure navbar spans full width */
     margin: 0; /* Remove default margin */
+
 }
 
 .navbar-brand {
@@ -457,4 +485,13 @@ body {
 .alert {
     border-radius: 0.25rem;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* Form Container */
+.form-container {
+    flex: 1;
+    width: 100%;
+    max-width: 100%;
+    overflow: visible; /* Allow content to expand */
+      
 }

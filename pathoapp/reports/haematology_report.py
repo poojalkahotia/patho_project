@@ -2,13 +2,13 @@ from reportlab.lib import colors
 from reportlab.lib.pagesizes import letter
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, Image
 from reportlab.lib.styles import getSampleStyleSheet
-from django.conf import settings
 import os
+from django.conf import settings 
 
-class BaseReport:
-    def __init__(self, buffer, pagesize=letter):
+class HaematologyReport:
+    def __init__(self, buffer, haematology_test):
         self.buffer = buffer
-        self.pagesize = pagesize
+        self.haematology_test = haematology_test
         self.styles = getSampleStyleSheet()
         self.elements = []
 
@@ -25,7 +25,7 @@ class BaseReport:
         """Add the pathology center information to the PDF."""
         if pathology_info:
             header_data = [
-                [pathology_info.name],
+                [pathology_info.name],  # Use dot notation
                 [f"Address: {pathology_info.add1}, {pathology_info.add2}, {pathology_info.city}"],
                 [f"Mobile: {pathology_info.mobile}"],
             ]
@@ -36,45 +36,25 @@ class BaseReport:
                 ('FONTSIZE', (0, 0), (-1, 0), 12),
             ]))
             self.elements.append(header_table)
-
+            
     def add_patient_details(self, patient):
-        """Add patient details to the PDF in horizontal format."""
-        # Define the headers and data in a single row
-        headers = ["Patient Name", "Age", "Gender", "Mobile", "Email"]
+        """Add patient details to the PDF."""
         patient_data = [
-            patient.patientname,
-            str(patient.age),
-            patient.gender,
-            patient.mobile,
-            patient.email if patient.email else "N/A",
+            ["Patient Name", patient.patientname],
+            ["Age", str(patient.age)],
+            ["Gender", patient.gender],
+            ["Mobile", patient.mobile],
+            ["Email", patient.email if patient.email else "N/A"],
         ]
-
-        # Create a table with headers and data in a single row
-        patient_table = Table([headers, patient_data], colWidths=[100, 50, 50, 100, 150])
-        
-        # Apply table styles
+        patient_table = Table(patient_data, colWidths=[150, 250])
         patient_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.lightgrey),  # Header row background
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),    # Header row font
-            ('FONTSIZE', (0, 0), (-1, -1), 10),                # Font size for all cells
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),      # Grid lines
-            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),             # Center align all cells
+            ('BACKGROUND', (0, 0), (-1, 0), colors.lightgrey),
+            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+            ('FONTSIZE', (0, 0), (-1, -1), 10),
+            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
+            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
         ]))
-        
-        # Add the table to the elements list
         self.elements.append(patient_table)
-
-    def build_pdf(self):
-        """Generate the PDF and return the buffer."""
-        pdf = SimpleDocTemplate(self.buffer, pagesize=self.pagesize)
-        pdf.build(self.elements)
-        return self.buffer
-
-
-class HaematologyReport(BaseReport):
-    def __init__(self, buffer, haematology_test):
-        super().__init__(buffer)
-        self.haematology_test = haematology_test
 
     def add_test_details(self):
         """Add Haematology test details to the PDF."""
@@ -97,29 +77,22 @@ class HaematologyReport(BaseReport):
             ["Result", self.haematology_test.result],
             ["Remarks", self.haematology_test.remarks],
         ]
-        
-        # Create a table with test data
         test_table = Table(test_data, colWidths=[150, 250])
-        
-        # Apply table styles
         test_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.lightgrey),  # Header row background
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),    # Header row font
-            ('FONTSIZE', (0, 0), (-1, -1), 10),                # Font size for all cells
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),      # Grid lines
-            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),             # Center align all cells
+            ('BACKGROUND', (0, 0), (-1, 0), colors.lightgrey),
+            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+            ('FONTSIZE', (0, 0), (-1, -1), 10),
+            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
+            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
         ]))
-        
-        # Add a spacer for gap between sections
-        self.elements.append(Spacer(1, 20))  # 20 units of vertical space
-        
-        # Add the table to the elements list
         self.elements.append(test_table)
-    
+
     def generate(self, pathology_info):
         """Generate the complete PDF report."""
         self.add_logo()
-        self.add_header(pathology_info)
+        self.add_header(pathology_info)  # Pass the dictionary here
         self.add_patient_details(self.haematology_test.patient)
         self.add_test_details()
-        return self.build_pdf()
+        pdf = SimpleDocTemplate(self.buffer, pagesize=letter)
+        pdf.build(self.elements)
+        return self.buffer

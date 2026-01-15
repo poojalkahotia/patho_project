@@ -42,8 +42,8 @@ urlpatterns = [
     # Test Management
     path('addhaematology/', views.addhaematology, name='addhaematology'),
     path('viewhaematology/', views.viewhaematology, name='viewhaematology'),
-    path('updatehaematology/<str:test_id>/', views.updatehaematology, name='updatehaematology'),
-    path('deletehaematology/<str:test_id>/', views.deletehaematology, name='deletehaematology'),
+    path('updatehaematology/<int:test_id>/', views.updatehaematology, name='updatehaematology'),
+    path('deletehaematology/<int:test_id>/', views.deletehaematology, name='deletehaematology'),
     path('haematology_report/<int:test_id>/', views.generate_haematology_report, name='haematology_report'),
 
     path('addurine/', views.addurine, name='addurine'),
@@ -77,6 +77,9 @@ urlpatterns = [
     path('microalbumin_report/<int:test_id>/', views.generate_microalbumin_report, name='microalbumin_report'),
 
     # Miscellaneous
-    path('getnexttestid/<str:model_name>/', get_next_test_id, name='get_next_test_id'),
+    path('testcreation/', views.testcreation_view, name='testcreation'),
+    path('template/', views.template_view, name='template'),
+    path('get-normal-value/', views.get_normal_value, name='get_normal_value'),
+    path('get_next_test_id/<str:model_name>/', get_next_test_id, name='get_next_test_id'),
     path('daily_report/', views.daily_report, name='daily_report'),
 ]
